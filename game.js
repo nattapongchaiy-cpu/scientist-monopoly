@@ -237,7 +237,7 @@
 
           const lvlInfo = BUILDING_LEVELS[own.level];
           const bld = document.createElement('div');
-          bld.className = 'tile-building';
+          bld.className = `tile-building level-${own.level}`;
           bld.style.background = own.level === 3 ? '#eab308' : owner.char.color;
           bld.textContent = own.level === 3 ? '🏛️★' : `${lvlInfo.emoji}L${own.level}`;
           el.appendChild(bld);
