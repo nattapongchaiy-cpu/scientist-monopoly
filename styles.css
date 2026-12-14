@@ -779,12 +779,12 @@ body {
   transform-style: preserve-3d;
 }
 
-/* แต่ละช่องบนกระดาน */
+/* แต่ละช่องบนกระดาน — แท่น 3 มิติหนาขึ้น */
 .tile {
   position: relative;
-  background: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
   border-radius: 10px;
-  border: 2px solid rgba(15, 23, 42, 0.12);
+  border: 2px solid rgba(15, 23, 42, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -793,19 +793,62 @@ body {
   text-align: center;
   cursor: pointer;
   transform-style: preserve-3d;
+  transform: translateZ(6px);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+  box-shadow:
+    0 2px 0 #cbd5e1,
+    0 4px 0 #94a3b8,
+    0 6px 0 #64748b,
+    0 10px 14px rgba(15, 23, 42, 0.24);
+}
+
+.tile::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: linear-gradient(180deg, #94a3b8, #475569);
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+  border-radius: 0 0 8px 8px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  background: linear-gradient(90deg, #cbd5e1, #64748b);
+  transform-origin: right;
+  transform: rotateY(90deg);
+  border-radius: 0 8px 8px 0;
+  pointer-events: none;
+  z-index: -1;
 }
 
 .tile:hover {
-  transform: translateZ(8px);
-  box-shadow: 0 10px 18px rgba(15, 23, 42, 0.22);
+  transform: translateZ(14px);
+  box-shadow:
+    0 2px 0 #cbd5e1,
+    0 5px 0 #94a3b8,
+    0 8px 0 #64748b,
+    0 16px 24px rgba(15, 23, 42, 0.3);
 }
 
 .tile.highlight-tile {
-  transform: translateZ(14px);
+  transform: translateZ(20px);
   border-color: #f59e0b;
-  box-shadow: 0 0 0 3px #fde047, 0 14px 24px rgba(245, 158, 11, 0.45);
+  box-shadow:
+    0 0 0 3px #fde047,
+    0 4px 0 #d97706,
+    0 8px 0 #b45309,
+    0 18px 28px rgba(245, 158, 11, 0.5);
 }
 
 .tile-zone-bar {
@@ -813,11 +856,13 @@ body {
   height: 10px;
   border-radius: 6px 6px 3px 3px;
   margin-bottom: 2px;
+  transform: translateZ(1px);
 }
 
 .tile-emoji {
   font-size: clamp(1.15rem, 2.2vh, 1.65rem);
   line-height: 1;
+  transform: translateZ(1px);
 }
 
 .tile-name {
@@ -826,6 +871,7 @@ body {
   line-height: 1.1;
   color: #0f172a;
   word-break: break-word;
+  transform: translateZ(1px);
 }
 
 .tile-price {
@@ -835,6 +881,7 @@ body {
   background: #f0f9ff;
   padding: 1px 5px;
   border-radius: 6px;
+  transform: translateZ(1px);
 }
 
 /* ช่องมุมและช่องพิเศษ */
@@ -859,7 +906,7 @@ body {
   border-color: #f97316;
 }
 
-/* แถบสีเจ้าของช่อง + อาคาร 3 มิติ */
+/* แถบสีเจ้าของช่อง + อาคาร 3 มิติ (สูงขึ้นตามเลเวล 1 -> 2 -> 3) */
 .tile-owner-badge {
   position: absolute;
   top: -6px;
@@ -874,26 +921,72 @@ body {
   font-size: 0.7rem;
   color: #ffffff;
   font-weight: 800;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
-  transform: translateZ(10px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.3);
+  transform: translateZ(14px);
 }
 
 .tile-building {
   position: absolute;
   bottom: 4px;
   left: 4px;
-  padding: 1px 5px;
-  border-radius: 6px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
   font-size: 0.72rem;
   font-weight: 800;
   color: #ffffff;
+  transform-style: preserve-3d;
   transform: translateZ(14px);
-  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.3);
+  box-shadow:
+    0 3px 0 rgba(15, 23, 42, 0.32),
+    0 6px 10px rgba(15, 23, 42, 0.35);
   animation: popBuild 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.tile-building::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: -1px;
+  height: 10px;
+  background: rgba(15, 23, 42, 0.38);
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+  border-radius: 0 0 5px 5px;
+  pointer-events: none;
+}
+
+.tile-building.level-1 {
+  transform: translateZ(14px);
+}
+.tile-building.level-1::before { height: 10px; }
+
+.tile-building.level-2 {
+  transform: translateZ(24px) scale(1.06);
+  box-shadow:
+    0 4px 0 rgba(15, 23, 42, 0.35),
+    0 8px 0 rgba(15, 23, 42, 0.22),
+    0 12px 16px rgba(15, 23, 42, 0.38);
+}
+.tile-building.level-2::before { height: 20px; }
+
+.tile-building.level-3 {
+  transform: translateZ(36px) scale(1.14);
+  border-color: #fef08a;
+  box-shadow:
+    0 4px 0 #b45309,
+    0 9px 0 #92400e,
+    0 0 12px rgba(250, 204, 21, 0.75),
+    0 16px 22px rgba(15, 23, 42, 0.45);
+}
+.tile-building.level-3::before {
+  height: 32px;
+  background: linear-gradient(180deg, #d97706, #78350f);
+}
+
 @keyframes popBuild {
-  0% { transform: translateZ(0) scale(0.2); }
+  0% { transform: translateZ(2px) scale(0.2); }
   100% { transform: translateZ(14px) scale(1); }
 }
 
