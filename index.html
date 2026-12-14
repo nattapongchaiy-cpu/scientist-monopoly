@@ -68,24 +68,25 @@
       <!-- พรีวิวกระดาน 3 มิติหมุนช้าๆ -->
       <div class="mini-preview-card">
         <div class="mini-preview-badges">
+          <span>🌒 ร.4 (หว้ากอ)</span>
+          <span>🚀 ดร.อาจอง</span>
+          <span>🧬 ดร.ยงยุทธ</span>
+          <span>🌟 ดร.ระวี</span>
           <span>🍎 นิวตัน</span>
-          <span>💡 เอดิสัน</span>
           <span>☢️ มารี กูรี</span>
           <span>🧠 ไอน์สไตน์</span>
-          <span>✈️ ตระกูลไรต์</span>
           <span>💻 อลัน ทัวริง</span>
         </div>
         <div class="mini-preview-note">
-          📚 ครอบคลุม 16 นักวิทยาศาสตร์สำคัญ + 12 การ์ดคำถาม + 8 การ์ดการทดลอง
+          📚 ครอบคลุม 16 นักวิทยาศาสตร์ไทยและสากล + 16 การ์ดคำถาม ป.4–ป.6 + 8 การ์ดการทดลอง
         </div>
       </div>
 
-      <!-- ปุ่มเตรียมไว้สำหรับโหมดออนไลน์ในอนาคต -->
       <div class="online-roadmap-card">
         <div class="roadmap-icon">🌐</div>
         <div class="roadmap-text">
-          <strong>โหมดห้องเรียนหน้าจอเดียวพร้อมเล่นทันที!</strong>
-          <span>โครงสร้างเกมออกแบบแยกส่วนไว้พร้อมต่อระบบห้องออนไลน์ (รหัสห้อง 6 หลัก) ในขั้นถัดไป</span>
+          <strong>เล่นได้ทั้งหน้าห้องเรียน (จอเดียว) และออนไลน์คนละเครื่อง!</strong>
+          <span>สลับโหมดด้านขวาเพื่อสร้างรหัสห้อง 6 หลัก หรือส่งลิงก์ให้นักเรียนเข้าร่วมจากแท็บเล็ต/มือถือได้เลย</span>
         </div>
       </div>
     </section>
@@ -96,50 +97,102 @@
         <span class="badge-count">2–4 กลุ่ม</span>
       </div>
 
-      <!-- ปุ่มเลือกชุดด่วนสำหรับครู -->
-      <div class="preset-row">
-        <button class="preset-btn active" data-preset="class4">🏫 แบ่ง 4 กลุ่ม (หน้าห้อง)</button>
-        <button class="preset-btn" data-preset="class2">⚔️ ดวล 2 กลุ่ม</button>
-        <button class="preset-btn" data-preset="vsbots">🤖 เล่นกับบอท 3 ตัว</button>
+      <!-- สลับโหมด: หน้าห้อง (จอเดียว) vs ออนไลน์ (คนละเครื่อง) -->
+      <div class="mode-tabs" id="modeTabs">
+        <button type="button" class="mode-tab active" data-mode="local">🏫 เล่นหน้าห้อง (จอเดียว)</button>
+        <button type="button" class="mode-tab" data-mode="online">🌐 ออนไลน์ (รหัสห้อง 6 หลัก)</button>
       </div>
 
-      <!-- รายชื่อผู้เล่น 2-4 คน -->
-      <div class="player-count-row">
-        <label>จำนวนผู้เล่น / กลุ่ม:</label>
-        <div class="segmented" id="playerCountSeg">
-          <button type="button" data-count="2">2 กลุ่ม</button>
-          <button type="button" data-count="3">3 กลุ่ม</button>
-          <button type="button" data-count="4" class="active">4 กลุ่ม</button>
+      <!-- โหมด 1: เล่นหน้าห้อง (จอเดียว) -->
+      <div id="localSetupPanel">
+        <!-- ปุ่มเลือกชุดด่วนสำหรับครู -->
+        <div class="preset-row">
+          <button class="preset-btn active" data-preset="class4">🏫 แบ่ง 4 กลุ่ม (หน้าห้อง)</button>
+          <button class="preset-btn" data-preset="class2">⚔️ ดวล 2 กลุ่ม</button>
+          <button class="preset-btn" data-preset="vsbots">🤖 เล่นกับบอท 3 ตัว</button>
+        </div>
+
+        <!-- รายชื่อผู้เล่น 2-4 คน -->
+        <div class="player-count-row">
+          <label>จำนวนผู้เล่น / กลุ่ม:</label>
+          <div class="segmented" id="playerCountSeg">
+            <button type="button" data-count="2">2 กลุ่ม</button>
+            <button type="button" data-count="3">3 กลุ่ม</button>
+            <button type="button" data-count="4" class="active">4 กลุ่ม</button>
+          </div>
+        </div>
+
+        <div id="playerSetupList" class="player-setup-list">
+          <!-- สร้างโดย JS -->
+        </div>
+
+        <!-- ตั้งค่ารอบการเล่นและโหมดคำถาม -->
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="roundLimitSelect">⏱️ ระยะเวลาเกม</label>
+            <select id="roundLimitSelect">
+              <option value="10">เกมเร็ว (10 รอบ · ~10 นาที)</option>
+              <option value="15" selected>เกมคาบเรียน (15 รอบ · ~15 นาที)</option>
+              <option value="25">เกมยาว (25 รอบ)</option>
+              <option value="0">ไม่จำกัดรอบ (เล่นจนเหลือผู้ชนะ)</option>
+            </select>
+          </div>
+
+          <div class="setting-item toggle-item">
+            <label class="checkbox-label">
+              <input type="checkbox" id="quizDiscountToggle" checked />
+              <span>💡 เปิดโหมด <strong>ตอบคำถามลดราคา 50%</strong> เมื่อซื้อช่องนักวิทยาศาสตร์</span>
+            </label>
+          </div>
+        </div>
+
+        <button id="btnStartGame" class="btn-primary-big">
+          🚀 เริ่มผจญภัยบนเกาะนักวิทยาศาสตร์!
+        </button>
+      </div>
+
+      <!-- โหมด 2: ออนไลน์ (รหัสห้อง 6 หลัก) -->
+      <div id="onlineSetupPanel" class="hidden">
+        <div id="onlineJoinCreateForm">
+          <div class="online-profile-row">
+            <select id="onlineCharSelect" class="char-select"></select>
+            <input type="text" id="onlineNameInput" class="name-input" placeholder="ใส่ชื่อเล่นของคุณ / ชื่อกลุ่ม" maxlength="22" />
+          </div>
+
+          <button id="btnCreateOnlineRoom" class="btn-primary-big" style="margin-bottom:14px">
+            ➕ สร้างห้องออนไลน์ใหม่ (สำหรับครู/หัวหน้าห้อง)
+          </button>
+
+          <div class="online-divider"><span>หรือมีรหัสห้องจากคุณครูแล้ว?</span></div>
+
+          <div class="join-room-row">
+            <input type="text" id="joinRoomCodeInput" class="room-code-input" placeholder="รหัส 6 หลัก" maxlength="6" />
+            <button id="btnJoinOnlineRoom" class="btn-accent" style="flex:0 0 auto">เข้าเกาะนี้ 🚀</button>
+          </div>
+          <div id="onlineErrorMsg" class="online-error hidden"></div>
+        </div>
+
+        <!-- ห้องรอเพื่อนออนไลน์ -->
+        <div id="onlineWaitingRoom" class="hidden">
+          <div class="room-code-banner">
+            <div>
+              <span class="rc-label">รหัสห้องออนไลน์</span>
+              <strong id="displayRoomCode" class="rc-code">------</strong>
+            </div>
+            <button type="button" id="btnCopyRoomLink" class="btn-chip-dark">🔗 คัดลอกลิงก์ชวนนักเรียน</button>
+          </div>
+
+          <div class="waiting-players-title">ผู้เล่นในห้อง (<span id="onlinePlayerCount">1</span>/4 คน)</div>
+          <div id="onlinePlayersList" class="online-players-list"></div>
+
+          <div class="modal-actions" style="margin-top:14px">
+            <button type="button" id="btnLeaveOnlineRoom" class="btn-secondary">ออกจากห้อง</button>
+            <button type="button" id="btnStartOnlineGame" class="btn-primary hidden">🚀 เริ่มเกมออนไลน์เลย!</button>
+          </div>
+          <div id="guestWaitNote" class="waiting-note hidden">⏳ รอคุณครู / หัวหน้าห้องกดเริ่มเกม...</div>
         </div>
       </div>
 
-      <div id="playerSetupList" class="player-setup-list">
-        <!-- สร้างโดย JS -->
-      </div>
-
-      <!-- ตั้งค่ารอบการเล่นและโหมดคำถาม -->
-      <div class="settings-grid">
-        <div class="setting-item">
-          <label for="roundLimitSelect">⏱️ ระยะเวลาเกม</label>
-          <select id="roundLimitSelect">
-            <option value="10">เกมเร็ว (10 รอบ · ~10 นาที)</option>
-            <option value="15" selected>เกมคาบเรียน (15 รอบ · ~15 นาที)</option>
-            <option value="25">เกมยาว (25 รอบ)</option>
-            <option value="0">ไม่จำกัดรอบ (เล่นจนเหลือผู้ชนะ)</option>
-          </select>
-        </div>
-
-        <div class="setting-item toggle-item">
-          <label class="checkbox-label">
-            <input type="checkbox" id="quizDiscountToggle" checked />
-            <span>💡 เปิดโหมด <strong>ตอบคำถามลดราคา 50%</strong> เมื่อซื้อช่องนักวิทยาศาสตร์</span>
-          </label>
-        </div>
-      </div>
-
-      <button id="btnStartGame" class="btn-primary-big">
-        🚀 เริ่มผจญภัยบนเกาะนักวิทยาศาสตร์!
-      </button>
       <div class="lobby-footer-note">
         เล่นฟรีผ่านเบราว์เซอร์ · ใช้ได้ทั้งโปรเจกเตอร์หน้าห้องเรียนและแท็บเล็ต
       </div>
