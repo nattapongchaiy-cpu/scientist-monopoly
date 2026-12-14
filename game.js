@@ -51,6 +51,14 @@
       { name: 'กลุ่ม 4 (ดาราศาสตร์)', charId: 'robot',  isBot: false },
     ],
     playerCount: 4,
+    online: {
+      enabled: false,
+      code: null,
+      playerId: null,
+      isHost: false,
+      version: 0,
+      pollTimer: null,
+    },
   };
 
   // ---------- DOM References ----------
@@ -347,8 +355,16 @@
       turnAvatar.textContent = cur.char.emoji;
       turnAvatar.style.background = cur.char.bg;
       turnPlayerName.textContent = cur.name;
-      rollBtnText.textContent = cur.isBot ? 'บอทกำลังคิด...' : 'ทอยลูกเต๋า!';
-      btnRollDice.disabled = state.busy || cur.isBot;
+
+      const isMyOnlineTurn = !state.online.enabled || cur.id === state.online.playerId;
+      if (cur.isBot) {
+        rollBtnText.textContent = 'บอทกำลังคิด...';
+      } else if (!isMyOnlineTurn) {
+        rollBtnText.textContent = `รอตาของ ${cur.name}...`;
+      } else {
+        rollBtnText.textContent = 'ทอยลูกเต๋า!';
+      }
+      btnRollDice.disabled = state.busy || cur.isBot || !isMyOnlineTurn;
     }
   }
 
@@ -448,15 +464,25 @@
     await handleTileLanding(player, BOARD_TILES[player.pos]);
 
     // เช็กเกมจบหรือไม่
-    if (checkGameOver()) return;
+    if (checkGameOver()) {
+      if (state.online.enabled) await syncOnlineState(`🏆 จบเกมแล้ว!`, true);
+      return;
+    }
 
     state.busy = false;
     if (isDouble && !player.bankrupt && player.skipTurns === 0) {
       showToast(`✨ ${player.name} ทอยได้เบิ้ล! ได้ทอยอีกรอบ!`);
       renderPlayerCards();
+      if (state.online.enabled) {
+        await syncOnlineState(`✨ ${player.name} ทอยได้เบิ้ล! ได้ทอยอีกรอบ`);
+      }
       checkBotTurn();
     } else {
       nextTurn();
+      if (state.online.enabled) {
+        const nextP = state.players[state.currentPlayerIndex];
+        await syncOnlineState(`➡️ เปลี่ยนตาเป็นของ ${nextP ? nextP.name : ''}`);
+      }
     }
   }
 
@@ -1210,12 +1236,279 @@
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && state.started && modalOverlay.classList.contains('hidden') && helpOverlay.classList.contains('hidden')) {
       const cur = state.players[state.currentPlayerIndex];
-      if (cur && !cur.isBot && !state.busy) {
+      const isMyTurn = !state.online.enabled || (cur && cur.id === state.online.playerId);
+      if (cur && !cur.isBot && !state.busy && isMyTurn) {
         e.preventDefault();
         rollDiceAction();
       }
     }
   });
+
+  // ============================================================
+  // ระบบห้องออนไลน์ 6 หลัก (ซิงก์ผ่าน /api/room บน Vercel)
+  // ============================================================
+  const modeTabs = $('modeTabs');
+  const localSetupPanel = $('localSetupPanel');
+  const onlineSetupPanel = $('onlineSetupPanel');
+  const onlineCharSelect = $('onlineCharSelect');
+  const onlineNameInput = $('onlineNameInput');
+  const joinRoomCodeInput = $('joinRoomCodeInput');
+  const onlineErrorMsg = $('onlineErrorMsg');
+  const onlineJoinCreateForm = $('onlineJoinCreateForm');
+  const onlineWaitingRoom = $('onlineWaitingRoom');
+
+  CHARACTERS.forEach((ch) => {
+    const opt = document.createElement('option');
+    opt.value = ch.id;
+    opt.textContent = `${ch.emoji} ${ch.name}`;
+    onlineCharSelect.appendChild(opt);
+  });
+
+  function switchLobbyMode(mode) {
+    modeTabs.querySelectorAll('.mode-tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.mode === mode);
+    });
+    localSetupPanel.classList.toggle('hidden', mode !== 'local');
+    onlineSetupPanel.classList.toggle('hidden', mode !== 'online');
+  }
+
+  modeTabs.querySelectorAll('.mode-tab').forEach((tab) => {
+    tab.addEventListener('click', () => switchLobbyMode(tab.dataset.mode));
+  });
+
+  function showOnlineError(msg) {
+    onlineErrorMsg.textContent = msg;
+    onlineErrorMsg.classList.remove('hidden');
+  }
+  function clearOnlineError() {
+    onlineErrorMsg.classList.add('hidden');
+  }
+
+  async function apiRoom(method, payload, query = '') {
+    const url = `/api/room${query}`;
+    const opts = method === 'GET'
+      ? { method: 'GET' }
+      : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => null);
+    if (!data || !data.ok) {
+      throw new Error(data?.error || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ห้องออนไลน์ได้ (ใช้ได้เมื่อเปิดผ่าน Vercel)');
+    }
+    return data;
+  }
+
+  function renderWaitingRoom(room) {
+    onlineJoinCreateForm.classList.add('hidden');
+    onlineWaitingRoom.classList.remove('hidden');
+    $('displayRoomCode').textContent = room.code;
+    $('onlinePlayerCount').textContent = room.players.length;
+
+    const listEl = $('onlinePlayersList');
+    listEl.innerHTML = '';
+    room.players.forEach((p) => {
+      const ch = CHARACTERS.find((c) => c.id === p.charId) || CHARACTERS[0];
+      const item = document.createElement('div');
+      item.className = 'online-player-item';
+      const isMe = p.id === state.online.playerId;
+      item.innerHTML = `
+        <span>${ch.emoji} ${p.name} ${isMe ? '(คุณ)' : ''}</span>
+        <span style="font-size:0.8rem; color:${p.isHost ? '#0f766e' : '#64748b'}">${p.isHost ? '👑 หัวหน้าห้อง' : 'พร้อมเล่น'}</span>
+      `;
+      listEl.appendChild(item);
+    });
+
+    const btnStartOnline = $('btnStartOnlineGame');
+    const guestWaitNote = $('guestWaitNote');
+    if (state.online.isHost) {
+      btnStartOnline.classList.remove('hidden');
+      btnStartOnline.disabled = room.players.length < 2;
+      btnStartOnline.textContent = room.players.length < 2
+        ? '⏳ รอเพื่อนเข้าอย่างน้อย 2 คน...'
+        : `🚀 เริ่มเกมออนไลน์เลย! (${room.players.length} คน)`;
+      guestWaitNote.classList.add('hidden');
+    } else {
+      btnStartOnline.classList.add('hidden');
+      guestWaitNote.classList.remove('hidden');
+    }
+  }
+
+  function startOnlinePolling() {
+    stopOnlinePolling();
+    state.online.pollTimer = setInterval(async () => {
+      if (!state.online.code) return;
+      try {
+        const { room } = await apiRoom('GET', null, `?code=${state.online.code}`);
+        if (room.version <= state.online.version) return;
+        state.online.version = room.version;
+
+        if (room.status === 'lobby') {
+          renderWaitingRoom(room);
+        } else if (room.status === 'playing' && room.gameState) {
+          if (!state.started) {
+            enterOnlineBoard(room);
+          } else if (!state.busy) {
+            applyRemoteGameState(room.gameState);
+          }
+        }
+      } catch (_) {}
+    }, 1200);
+  }
+
+  function stopOnlinePolling() {
+    if (state.online.pollTimer) {
+      clearInterval(state.online.pollTimer);
+      state.online.pollTimer = null;
+    }
+  }
+
+  function enterOnlineBoard(room) {
+    const gs = room.gameState;
+    state.started = true;
+    state.roundLimit = room.roundLimit;
+    state.quizDiscountEnabled = room.quizDiscountEnabled;
+    state.round = gs.round;
+    state.currentPlayerIndex = gs.currentPlayerIndex;
+    state.players = gs.players;
+    state.ownership = gs.ownership || {};
+    state.busy = false;
+
+    lobbyScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    activityLog.innerHTML = '';
+    diceResultPill.classList.add('hidden');
+
+    buildBoard();
+    renderTokens();
+    renderPlayerCards();
+    updateBoardOwnershipUI();
+    applyCamera();
+
+    addLog(`🌐 <strong>เข้าสู่ห้องออนไลน์ ${room.code} แล้ว!</strong>`);
+    SoundFX.build();
+  }
+
+  function applyRemoteGameState(gs) {
+    state.round = gs.round;
+    state.currentPlayerIndex = gs.currentPlayerIndex;
+    state.players = gs.players;
+    state.ownership = gs.ownership || {};
+    updateTokenPositions();
+    updateBoardOwnershipUI();
+    renderPlayerCards();
+    if (gs.lastEvent) addLog(gs.lastEvent);
+    if (gs.gameOver) showVictoryModal();
+  }
+
+  async function syncOnlineState(lastEvent, gameOver = false) {
+    if (!state.online.enabled || !state.online.code) return;
+    try {
+      const { room } = await apiRoom('POST', {
+        action: 'sync',
+        code: state.online.code,
+        gameState: {
+          round: state.round,
+          currentPlayerIndex: state.currentPlayerIndex,
+          players: state.players,
+          ownership: state.ownership,
+          lastEvent,
+          gameOver,
+        },
+      });
+      state.online.version = room.version;
+    } catch (_) {}
+  }
+
+  $('btnCreateOnlineRoom').addEventListener('click', async () => {
+    clearOnlineError();
+    try {
+      const name = onlineNameInput.value.trim() || 'คุณครู (หัวหน้าห้อง)';
+      const charId = onlineCharSelect.value;
+      const { room, playerId } = await apiRoom('POST', {
+        action: 'create',
+        name,
+        charId,
+        roundLimit: Number(roundLimitSelect.value),
+        quizDiscountEnabled: quizDiscountToggle.checked,
+      });
+      state.online = { enabled: true, code: room.code, playerId, isHost: true, version: room.version, pollTimer: null };
+      renderWaitingRoom(room);
+      startOnlinePolling();
+      showToast(`สร้างห้อง ${room.code} สำเร็จ!`);
+    } catch (err) {
+      showOnlineError(err.message);
+    }
+  });
+
+  $('btnJoinOnlineRoom').addEventListener('click', async () => {
+    clearOnlineError();
+    const code = joinRoomCodeInput.value.trim().toUpperCase();
+    if (code.length < 4) return showOnlineError('กรุณากรอกรหัสห้อง 6 หลักให้ครบครับ');
+    try {
+      const name = onlineNameInput.value.trim() || 'นักเรียน';
+      const charId = onlineCharSelect.value;
+      const { room, playerId } = await apiRoom('POST', { action: 'join', code, name, charId });
+      state.online = { enabled: true, code: room.code, playerId, isHost: false, version: room.version, pollTimer: null };
+      renderWaitingRoom(room);
+      startOnlinePolling();
+      showToast(`เข้าร่วมห้อง ${room.code} แล้ว!`);
+    } catch (err) {
+      showOnlineError(err.message);
+    }
+  });
+
+  $('btnCopyRoomLink').addEventListener('click', () => {
+    if (!state.online.code) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${state.online.code}`;
+    navigator.clipboard?.writeText(shareUrl).then(() => {
+      showToast('🔗 คัดลอกลิงก์ชวนนักเรียนแล้ว!');
+    }).catch(() => {
+      showToast(`รหัสห้อง: ${state.online.code}`);
+    });
+  });
+
+  $('btnLeaveOnlineRoom').addEventListener('click', () => {
+    stopOnlinePolling();
+    state.online = { enabled: false, code: null, playerId: null, isHost: false, version: 0, pollTimer: null };
+    onlineWaitingRoom.classList.add('hidden');
+    onlineJoinCreateForm.classList.remove('hidden');
+  });
+
+  $('btnStartOnlineGame').addEventListener('click', async () => {
+    try {
+      const { room: latest } = await apiRoom('GET', null, `?code=${state.online.code}`);
+      const players = latest.players.map((rp) => ({
+        id: rp.id,
+        name: rp.name,
+        char: CHARACTERS.find((c) => c.id === rp.charId) || CHARACTERS[0],
+        isBot: false,
+        money: 1000,
+        pos: 0,
+        skipTurns: 0,
+        correctQuiz: 0,
+        bankrupt: false,
+      }));
+      const gameState = {
+        round: 1,
+        currentPlayerIndex: 0,
+        players,
+        ownership: {},
+        lastEvent: '🚀 หัวหน้าห้องเริ่มเกมแล้ว!',
+        gameOver: false,
+      };
+      const { room } = await apiRoom('POST', { action: 'start', code: state.online.code, gameState });
+      state.online.version = room.version;
+      enterOnlineBoard(room);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  // ตรวจสอบพารามิเตอร์ ?room=XXXXXX ใน URL เพื่อเข้าหน้าออนไลน์อัตโนมัติ
+  const urlRoom = new URLSearchParams(window.location.search).get('room');
+  if (urlRoom) {
+    switchLobbyMode('online');
+    joinRoomCodeInput.value = urlRoom.trim().toUpperCase().slice(0, 6);
+  }
 
   // เริ่มต้นแสดงหน้าล็อบบี้
   renderPlayerSetup();
