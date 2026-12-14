@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกาะนักวิทยาศาสตร์ · เกมเศรษฐีวิทย์สำหรับห้องเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- พื้นหลังท้องฟ้าและเมฆ -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="floating-atom atom-1">⚛️</div>
+    <div class="floating-atom atom-2">🧪</div>
+    <div class="floating-atom atom-3">🔭</div>
+  </div>
+
+  <!-- แถบเมนูด้านบน (คล้ายเกาะเศรษฐี + ปุ่มช่วยสอนสำหรับครู) -->
+  <header class="topbar">
+    <div class="brand" id="btnHome" title="กลับหน้าตั้งค่าเกม">
+      <span class="brand-badge">⚛️</span>
+      <div class="brand-text">
+        <span class="brand-title">เกาะนักวิทยาศาสตร์</span>
+        <span class="brand-sub">SCIENTIST ISLAND · ประถมศึกษา</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button class="icon-btn" id="btnMusic" title="เปิด/ปิดเพลงประกอบ" aria-pressed="false">
+        <span class="btn-ico">🎵</span><span class="btn-lbl">เพลง</span>
+      </button>
+      <button class="icon-btn active" id="btnSfx" title="เปิด/ปิดเสียงเอฟเฟกต์" aria-pressed="true">
+        <span class="btn-ico">🔊</span><span class="btn-lbl">เสียง</span>
+      </button>
+      <button class="icon-btn" id="btnSpeed" title="เปลี่ยนความเร็วแอนิเมชัน">
+        <span class="btn-ico">⚡</span><span class="btn-lbl" id="speedLabel">×1</span>
+      </button>
+      <button class="icon-btn" id="btnCameraToggle" title="สลับมุมมอง 3 มิติ / มุมมองด้านบน">
+        <span class="btn-ico">🎥</span><span class="btn-lbl" id="cameraLabel">3D</span>
+      </button>
+      <button class="icon-btn" id="btnResetCamera" title="คืนมุมกล้องเริ่มต้น">
+        <span class="btn-ico">🧭</span><span class="btn-lbl">รีเซ็ตมุม</span>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" title="เต็มจอสำหรับฉายหน้าห้องเรียน">
+        <span class="btn-ico">⛶</span><span class="btn-lbl">เต็มจอ</span>
+      </button>
+      <button class="icon-btn help-btn" id="btnHelp" title="วิธีเล่นและคู่มือครู">
+        <span class="btn-ico">❓</span><span class="btn-lbl">วิธีเล่น</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== หน้าล็อบบี้ตั้งค่าเกม ==================== -->
+  <main id="lobbyScreen" class="lobby-screen">
+    <section class="lobby-hero">
+      <div class="hero-pill">✨ เกมกระดาน 3 มิติสำหรับห้องเรียนวิทยาศาสตร์</div>
+      <h1 class="hero-title">ผจญภัยบนเกาะ<br /><span class="highlight">นักวิทยาศาสตร์!</span></h1>
+      <p class="hero-desc">
+        ทอยลูกเต๋า รู้จักนักวิทยาศาสตร์ระดับโลก สะสมห้องแล็บ ตอบคำถามชิงโบนัส
+        สนุกได้ทั้งแบ่งกลุ่มหน้าห้องเรียน หรือดวลกับบอทอัจฉริยะ!
+      </p>
+
+      <!-- พรีวิวกระดาน 3 มิติหมุนช้าๆ -->
+      <div class="mini-preview-card">
+        <div class="mini-preview-badges">
+          <span>🍎 นิวตัน</span>
+          <span>💡 เอดิสัน</span>
+          <span>☢️ มารี กูรี</span>
+          <span>🧠 ไอน์สไตน์</span>
+          <span>✈️ ตระกูลไรต์</span>
+          <span>💻 อลัน ทัวริง</span>
+        </div>
+        <div class="mini-preview-note">
+          📚 ครอบคลุม 16 นักวิทยาศาสตร์สำคัญ + 12 การ์ดคำถาม + 8 การ์ดการทดลอง
+        </div>
+      </div>
+
+      <!-- ปุ่มเตรียมไว้สำหรับโหมดออนไลน์ในอนาคต -->
+      <div class="online-roadmap-card">
+        <div class="roadmap-icon">🌐</div>
+        <div class="roadmap-text">
+          <strong>โหมดห้องเรียนหน้าจอเดียวพร้อมเล่นทันที!</strong>
+          <span>โครงสร้างเกมออกแบบแยกส่วนไว้พร้อมต่อระบบห้องออนไลน์ (รหัสห้อง 6 หลัก) ในขั้นถัดไป</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="lobby-card">
+      <div class="lobby-card-header">
+        <h2>🧪 ตั้งค่าห้องเรียน / ผู้เล่น</h2>
+        <span class="badge-count">2–4 กลุ่ม</span>
+      </div>
+
+      <!-- ปุ่มเลือกชุดด่วนสำหรับครู -->
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="class4">🏫 แบ่ง 4 กลุ่ม (หน้าห้อง)</button>
+        <button class="preset-btn" data-preset="class2">⚔️ ดวล 2 กลุ่ม</button>
+        <button class="preset-btn" data-preset="vsbots">🤖 เล่นกับบอท 3 ตัว</button>
+      </div>
+
+      <!-- รายชื่อผู้เล่น 2-4 คน -->
+      <div class="player-count-row">
+        <label>จำนวนผู้เล่น / กลุ่ม:</label>
+        <div class="segmented" id="playerCountSeg">
+          <button type="button" data-count="2">2 กลุ่ม</button>
+          <button type="button" data-count="3">3 กลุ่ม</button>
+          <button type="button" data-count="4" class="active">4 กลุ่ม</button>
+        </div>
+      </div>
+
+      <div id="playerSetupList" class="player-setup-list">
+        <!-- สร้างโดย JS -->
+      </div>
+
+      <!-- ตั้งค่ารอบการเล่นและโหมดคำถาม -->
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label for="roundLimitSelect">⏱️ ระยะเวลาเกม</label>
+          <select id="roundLimitSelect">
+            <option value="10">เกมเร็ว (10 รอบ · ~10 นาที)</option>
+            <option value="15" selected>เกมคาบเรียน (15 รอบ · ~15 นาที)</option>
+            <option value="25">เกมยาว (25 รอบ)</option>
+            <option value="0">ไม่จำกัดรอบ (เล่นจนเหลือผู้ชนะ)</option>
+          </select>
+        </div>
+
+        <div class="setting-item toggle-item">
+          <label class="checkbox-label">
+            <input type="checkbox" id="quizDiscountToggle" checked />
+            <span>💡 เปิดโหมด <strong>ตอบคำถามลดราคา 50%</strong> เมื่อซื้อช่องนักวิทยาศาสตร์</span>
+          </label>
+        </div>
+      </div>
+
+      <button id="btnStartGame" class="btn-primary-big">
+        🚀 เริ่มผจญภัยบนเกาะนักวิทยาศาสตร์!
+      </button>
+      <div class="lobby-footer-note">
+        เล่นฟรีผ่านเบราว์เซอร์ · ใช้ได้ทั้งโปรเจกเตอร์หน้าห้องเรียนและแท็บเล็ต
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== หน้าเล่นเกม 3 มิติ ==================== -->
+  <div id="gameScreen" class="game-screen hidden">
+    <!-- แถบซ้าย: รายชื่อผู้เล่นและคะแนน -->
+    <aside class="side-panel left-panel">
+      <div class="round-banner">
+        <div class="round-info">
+          <span class="round-label">รอบที่</span>
+          <strong id="roundCounter">1 / 15</strong>
+        </div>
+        <button id="btnEndEarly" class="btn-chip" title="สรุปผลคะแนนทันทีเมื่อหมดคาบเรียน">
+          🏁 สรุปผล
+        </button>
+      </div>
+
+      <div id="playerCardsContainer" class="player-cards">
+        <!-- การ์ดผู้เล่นสร้างโดย JS -->
+      </div>
+
+      <div class="activity-log-box">
+        <div class="log-title">📋 บันทึกการผจญภัย</div>
+        <div id="activityLog" class="activity-log"></div>
+      </div>
+    </aside>
+
+    <!-- พื้นที่กลาง: กระดาน 3 มิติ Isometric -->
+    <section class="board-viewport" id="boardViewport">
+      <div class="board-stage" id="boardStage">
+        <div class="board-3d" id="board3d">
+          <!-- ผนังข้างของเกาะ 3 มิติ -->
+          <div class="island-wall wall-bottom"></div>
+          <div class="island-wall wall-right"></div>
+          <div class="island-wall wall-left"></div>
+          <div class="island-wall wall-top"></div>
+
+          <!-- ตารางกระดาน 7x7 -->
+          <div class="board-grid" id="boardGrid">
+            <!-- ช่อง 24 ช่องจะถูกสร้างโดย JS -->
+
+            <!-- พื้นที่ตรงกลางเกาะ (5x5) -->
+            <div class="board-center">
+              <div class="center-emblem">
+                <div class="center-badge">⚛️ เกาะนักวิทยาศาสตร์</div>
+                <div class="center-sub">SCIENTIST ISLAND</div>
+              </div>
+
+              <!-- ลูกเต๋า 3 มิติ 2 ลูก -->
+              <div class="dice-arena" id="diceArena">
+                <div class="die-wrapper" id="dieWrap1">
+                  <div class="die-cube" id="die1">
+                    <div class="die-face face-1"><span class="pip"></span></div>
+                    <div class="die-face face-2"><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-3"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-4"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-6"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                  </div>
+                </div>
+                <div class="die-wrapper" id="dieWrap2">
+                  <div class="die-cube" id="die2">
+                    <div class="die-face face-1"><span class="pip"></span></div>
+                    <div class="die-face face-2"><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-3"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-4"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                    <div class="die-face face-6"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dice-result-pill hidden" id="diceResultPill">ทอยได้ 7!</div>
+            </div>
+          </div>
+
+          <!-- เลเยอร์ตัวเดิน 3 มิติ -->
+          <div class="tokens-layer" id="tokensLayer"></div>
+        </div>
+      </div>
+
+      <!-- แถบควบคุมเทิร์นด้านล่างของกระดาน -->
+      <div class="turn-dock">
+        <div class="current-turn-info">
+          <span class="turn-avatar" id="turnAvatar">👩‍🔬</span>
+          <div>
+            <div class="turn-label">ตาของ</div>
+            <div class="turn-player-name" id="turnPlayerName">กลุ่ม 1</div>
+          </div>
+        </div>
+
+        <button id="btnRollDice" class="btn-roll">
+          <span class="roll-icon">🎲</span>
+          <span id="rollBtnText">ทอยลูกเต๋า!</span>
+          <span class="key-hint">Space</span>
+        </button>
+
+        <div class="camera-hint">🖱️ ลากเพื่อหมุนกระดาน · คลิกที่ช่องเพื่อดูข้อมูลนักวิทยาศาสตร์</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== Modal กลาง (การ์ดนักวิทยาศาสตร์ / คำถาม / การทดลอง) ==================== -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card">
+      <!-- เติมเนื้อหาโดย JS -->
+    </div>
+  </div>
+
+  <!-- ==================== Modal วิธีเล่น & คู่มือครู ==================== -->
+  <div id="helpOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card help-modal">
+      <div class="modal-header">
+        <h2>📖 วิธีเล่นและคู่มือสำหรับคุณครู</h2>
+        <button class="close-x" id="btnCloseHelp" aria-label="ปิด">✕</button>
+      </div>
+      <div class="help-body">
+        <div class="help-section">
+          <h3>🎯 เป้าหมายของเกม</h3>
+          <p>สะสม <strong>เหรียญวิทย์ (🪙)</strong> และสร้าง <strong>ห้องแล็บของนักวิทยาศาสตร์</strong> ให้มีมูลค่ารวมมากที่สุดเมื่อครบรอบ (หรือเป็นผู้เหลือรอดคนสุดท้าย)!</p>
+        </div>
+        <div class="help-section">
+          <h3>🎲 กติกาการเล่นง่าย ๆ สำหรับเด็กประถม</h3>
+          <ul>
+            <li><strong>ทอยลูกเต๋า 2 ลูก</strong> (กดปุ่มหรือกด <code>Spacebar</code>) เพื่อเดินตามเข็มนาฬิกา (ถ้าทอยได้เลขเบิ้ล ได้ทอยอีกรอบ!)</li>
+            <li><strong>ตกช่องนักวิทยาศาสตร์ที่ยังว่าง:</strong> อ่านผลงานและเกร็ดความรู้ เลือก <strong>ซื้อราคาเต็ม</strong> หรือ <strong>ตอบคำถามลดราคา 50%</strong>!</li>
+            <li><strong>ตกช่องของตัวเอง:</strong> อัปเกรดจาก <em>โต๊ะทดลอง 🔬</em> → <em>ห้องแล็บ 🏢</em> → <em>พิพิธภัณฑ์วิทย์ 🏛️★</em> เพื่อเพิ่มค่าเข้าชม!</li>
+            <li><strong>ตกช่องการ์ดคำถาม (❓):</strong> ตอบถูกได้รับโบนัสทันที <strong>+150 เหรียญ</strong> (ตอบผิดไม่หักเงิน แต่ได้รู้คำตอบที่ถูกต้อง!)</li>
+            <li><strong>ตกช่องการ์ดการทดลอง (🃏):</strong> ลุ้นเหตุการณ์สนุก ๆ จากห้องทดลอง!</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h3>🏫 เคล็ดลับการใช้ในห้องเรียน</h3>
+          <ul>
+            <li>กดปุ่ม <strong>⛶ เต็มจอ</strong> ด้านบนขวาเมื่อฉายขึ้นโปรเจกเตอร์</li>
+            <li>คลิกที่ <strong>ช่องนักวิทยาศาสตร์ใดก็ได้บนกระดาน</strong> เพื่อเปิดอ่านเกร็ดความรู้ทบทวนให้นักเรียนฟังได้ตลอดเวลา</li>
+            <li>หากใกล้หมดคาบ กดปุ่ม <strong>🏁 สรุปผล</strong> เพื่อคำนวณผู้ชนะจากทรัพย์สินรวม + จำนวนคำถามที่ตอบถูกได้ทันที!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnGotItHelp">เข้าใจแล้ว ลุยเลย! 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือนสั้น ๆ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
